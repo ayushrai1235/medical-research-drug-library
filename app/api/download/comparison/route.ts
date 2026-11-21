@@ -5,6 +5,7 @@ import { getServiceRoleSupabaseClient } from '@/lib/supabase/service-role';
 import { comparisonDownloadRequestSchema } from '@/lib/validation/schemas';
 import { generateCombinedComparisonPdf } from '@/lib/pdf/combine';
 import { logActivityEvent } from '@/lib/activity/tracker';
+import { resolveDrugStoragePath } from '@/lib/pdf/gujarati-mapping';
 
 const BUCKET_NAME = 'research-pdfs';
 
@@ -54,7 +55,14 @@ export async function POST(request: Request) {
     const drug1 = drugList.find((d) => d.id === drugId1)!;
     const drug2 = drugList.find((d) => d.id === drugId2)!;
 
-    if (!drug1.pdf_storage_path || !drug2.pdf_storage_path) {
+    const userLang = researchSession?.preferredLanguage || 'en';
+    const resolved1 = resolveDrugStoragePath(drug1, userLang);
+    const resolved2 = resolveDrugStoragePath(drug2, userLang);
+
+    const path1 = resolved1.storagePath || drug1.pdf_storage_path;
+    const path2 = resolved2.storagePath || drug2.pdf_storage_path;
+
+    if (!path1 || !path2) {
       return NextResponse.json(
         { error: 'PDF storage path missing for one or both comparison documents' },
         { status: 404 }
@@ -63,8 +71,8 @@ export async function POST(request: Request) {
 
     // Download both PDFs
     const [file1Res, file2Res] = await Promise.all([
-      supabase.storage.from(BUCKET_NAME).download(drug1.pdf_storage_path),
-      supabase.storage.from(BUCKET_NAME).download(drug2.pdf_storage_path),
+      supabase.storage.from(BUCKET_NAME).download(path1),
+      supabase.storage.from(BUCKET_NAME).download(path2),
     ]);
 
     if (file1Res.error || !file1Res.data || file2Res.error || !file2Res.data) {

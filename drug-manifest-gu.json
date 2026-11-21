@@ -1,0 +1,223 @@
+{
+  "success": true,
+  "items": [
+    {
+      "category": "Biguanides",
+      "categorySlug": "biguanides",
+      "drug": "Metformin",
+      "drugSlug": "metformin",
+      "localRelativePath": "drugs-gu/બિગુઆનાઇડ્સ/મેટફોર્મિન.pdf",
+      "fileSizeBytes": 278768,
+      "targetStoragePath": "drugs-gu/biguanides/Metformin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "DPP-4 Inhibitors",
+      "categorySlug": "dpp-4-inhibitors",
+      "drug": "Sitagliptin",
+      "drugSlug": "sitagliptin",
+      "localRelativePath": "drugs-gu/ડીપીપી-૪-અવરોધકો/સિટાગ્લિપ્ટિન.pdf",
+      "fileSizeBytes": 232029,
+      "targetStoragePath": "drugs-gu/dpp-4-inhibitors/Sitagliptin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "DPP-4 Inhibitors",
+      "categorySlug": "dpp-4-inhibitors",
+      "drug": "Vildagliptin",
+      "drugSlug": "vildagliptin",
+      "localRelativePath": "drugs-gu/ડીપીપી-૪-અવરોધકો/વિલ્ડાગ્લિપ્ટિન.pdf",
+      "fileSizeBytes": 244636,
+      "targetStoragePath": "drugs-gu/dpp-4-inhibitors/Vildagliptin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "DPP-4 Inhibitors",
+      "categorySlug": "dpp-4-inhibitors",
+      "drug": "Linagliptin",
+      "drugSlug": "linagliptin",
+      "localRelativePath": "drugs-gu/ડીપીપી-૪-અવરોધકો/લિનાગ્લિપ્ટિન.pdf",
+      "fileSizeBytes": 234723,
+      "targetStoragePath": "drugs-gu/dpp-4-inhibitors/Linagliptin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "DPP-4 Inhibitors",
+      "categorySlug": "dpp-4-inhibitors",
+      "drug": "Saxagliptin",
+      "drugSlug": "saxagliptin",
+      "localRelativePath": "drugs-gu/ડીપીપી-૪-અવરોધકો/સક્સાગ્લિપ્ટિન.pdf",
+      "fileSizeBytes": 232215,
+      "targetStoragePath": "drugs-gu/dpp-4-inhibitors/Saxagliptin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "TZDs (Thiazolidinediones)",
+      "categorySlug": "tzd-thiazolidinediones",
+      "drug": "Pioglitazone",
+      "drugSlug": "pioglitazone",
+      "localRelativePath": "drugs-gu/ટીઝેડડી-થિયાઝોલિડિનેડાયોન/પિયોગ્લિટાઝોન.pdf",
+      "fileSizeBytes": 295548,
+      "targetStoragePath": "drugs-gu/tzd-thiazolidinediones/Pioglitazone.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Sulfonylureas",
+      "categorySlug": "sulfonylureas",
+      "drug": "Glimepiride",
+      "drugSlug": "glimepiride",
+      "localRelativePath": "drugs-gu/સલ્ફોનિલ્યુરિયા/ગ્લિમેપિરાઇડ.pdf",
+      "fileSizeBytes": 311031,
+      "targetStoragePath": "drugs-gu/sulfonylureas/Glimepiride.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Sulfonylureas",
+      "categorySlug": "sulfonylureas",
+      "drug": "Glipizide",
+      "drugSlug": "glipizide",
+      "localRelativePath": "drugs-gu/સલ્ફોનિલ્યુરિયા/ગ્લિપિઝાઇડ.pdf",
+      "fileSizeBytes": 318017,
+      "targetStoragePath": "drugs-gu/sulfonylureas/Glipizide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Sulfonylureas",
+      "categorySlug": "sulfonylureas",
+      "drug": "Glibenclamide",
+      "drugSlug": "glibenclamide",
+      "localRelativePath": "drugs-gu/સલ્ફોનિલ્યુરિયા/ગ્લિબેનક્લામાઇડ.pdf",
+      "fileSizeBytes": 311162,
+      "targetStoragePath": "drugs-gu/sulfonylureas/Glibenclamide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Sulfonylureas",
+      "categorySlug": "sulfonylureas",
+      "drug": "Gliclazide",
+      "drugSlug": "gliclazide",
+      "localRelativePath": "drugs-gu/સલ્ફોનિલ્યુરિયા/ગ્લિકલાઝાઇડ.pdf",
+      "fileSizeBytes": 309100,
+      "targetStoragePath": "drugs-gu/sulfonylureas/Gliclazide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Alpha-glucosidase Inhibitors",
+      "categorySlug": "alpha-glucosidase-inhibitors",
+      "drug": "Acarbose",
+      "drugSlug": "acarbose",
+      "localRelativePath": "drugs-gu/આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો/અકાર્બોઝ.pdf",
+      "fileSizeBytes": 307935,
+      "targetStoragePath": "drugs-gu/alpha-glucosidase-inhibitors/Acarbose.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Alpha-glucosidase Inhibitors",
+      "categorySlug": "alpha-glucosidase-inhibitors",
+      "drug": "Miglitol",
+      "drugSlug": "miglitol",
+      "localRelativePath": null,
+      "fileSizeBytes": 0,
+      "targetStoragePath": null,
+      "mappingStatus": "missing",
+      "uploadStatus": "missing",
+      "note": "Gujarati document not provided in drugs-gu/"
+    },
+    {
+      "category": "Alpha-glucosidase Inhibitors",
+      "categorySlug": "alpha-glucosidase-inhibitors",
+      "drug": "Voglibose",
+      "drugSlug": "voglibose",
+      "localRelativePath": "drugs-gu/આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો/વોગ્લિબોઝ.pdf",
+      "fileSizeBytes": 312924,
+      "targetStoragePath": "drugs-gu/alpha-glucosidase-inhibitors/Voglibose.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "SGLT-2 Inhibitors",
+      "categorySlug": "sglt-2-inhibitors",
+      "drug": "Empagliflozin",
+      "drugSlug": "empagliflozin",
+      "localRelativePath": "drugs-gu/એસજીએલટી-૨-અવરોધકો/એમ્પાગ્લિફ્લોઝિન.pdf",
+      "fileSizeBytes": 281829,
+      "targetStoragePath": "drugs-gu/sglt-2-inhibitors/Empagliflozin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "SGLT-2 Inhibitors",
+      "categorySlug": "sglt-2-inhibitors",
+      "drug": "Canagliflozin",
+      "drugSlug": "canagliflozin",
+      "localRelativePath": "drugs-gu/એસજીએલટી-૨-અવરોધકો/કેનાગ્લિફ્લોઝિન.pdf",
+      "fileSizeBytes": 289351,
+      "targetStoragePath": "drugs-gu/sglt-2-inhibitors/Canagliflozin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "SGLT-2 Inhibitors",
+      "categorySlug": "sglt-2-inhibitors",
+      "drug": "Dapagliflozin",
+      "drugSlug": "dapagliflozin",
+      "localRelativePath": "drugs-gu/એસજીએલટી-૨-અવરોધકો/ડાપાગ્લિફ્લોઝિન.pdf",
+      "fileSizeBytes": 293885,
+      "targetStoragePath": "drugs-gu/sglt-2-inhibitors/Dapagliflozin.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Non-Sulphonylureas",
+      "categorySlug": "non-sulphonylureas",
+      "drug": "Nateglinide",
+      "drugSlug": "nateglinide",
+      "localRelativePath": "drugs-gu/નોન-સલ્ફોનિલ્યુરિયા/નેટેગ્લિનાઇડ.pdf",
+      "fileSizeBytes": 317688,
+      "targetStoragePath": "drugs-gu/non-sulphonylureas/Nateglinide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Non-Sulphonylureas",
+      "categorySlug": "non-sulphonylureas",
+      "drug": "Repaglinide",
+      "drugSlug": "repaglinide",
+      "localRelativePath": "drugs-gu/નોન-સલ્ફોનિલ્યુરિયા/રેપાગ્લિનાઇડ.pdf",
+      "fileSizeBytes": 324865,
+      "targetStoragePath": "drugs-gu/non-sulphonylureas/Repaglinide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    },
+    {
+      "category": "Non-Sulphonylureas",
+      "categorySlug": "non-sulphonylureas",
+      "drug": "Semaglutide",
+      "drugSlug": "semaglutide",
+      "localRelativePath": "drugs-gu/નોન-સલ્ફોનિલ્યુરિયા/સેમાગ્લુટાઇડ.pdf",
+      "fileSizeBytes": 220884,
+      "targetStoragePath": "drugs-gu/non-sulphonylureas/Semaglutide.pdf",
+      "mappingStatus": "matched",
+      "uploadStatus": "pending"
+    }
+  ],
+  "summary": {
+    "totalApproved": 19,
+    "matched": 18,
+    "missing": 1,
+    "unmappedExtraFiles": [
+      "drugs-gu/આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો/વોગ્લિબોઝ_૨.pdf"
+    ]
+  }
+}

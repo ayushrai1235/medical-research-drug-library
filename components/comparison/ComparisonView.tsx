@@ -13,12 +13,18 @@ import {
   FileText,
   CheckCircle2,
 } from 'lucide-react';
+import {
+  getTranslation,
+  getLocalizedCategoryName,
+  getLocalizedDrugName,
+} from '@/lib/i18n/translations';
 
 export interface ComparisonDrug {
   id: string;
   name: string;
   slug: string;
   categoryName?: string;
+  categorySlug?: string;
 }
 
 interface ComparisonViewProps {
@@ -26,6 +32,7 @@ interface ComparisonViewProps {
   initialDrug1Id?: string;
   initialDrug2Id?: string;
   fromQuery?: string;
+  lang?: string;
 }
 
 export function ComparisonView({
@@ -33,6 +40,7 @@ export function ComparisonView({
   initialDrug1Id,
   initialDrug2Id,
   fromQuery,
+  lang = 'en',
 }: ComparisonViewProps) {
   const [drug1Id, setDrug1Id] = useState<string>(
     initialDrug1Id || drugs[0]?.id || ''
@@ -104,11 +112,12 @@ export function ComparisonView({
       (err) => {
         setError2(err.message || 'Failed to load document');
         setLoading2(false);
-      }
+      },
+      lang
     );
 
     return cleanup;
-  }, [drug1Id, drug2Id]);
+  }, [drug1Id, drug2Id, lang]);
 
   // Track comparison_opened event
   useEffect(() => {
@@ -157,7 +166,7 @@ export function ComparisonView({
       document.body.removeChild(a);
       window.URL.revokeObjectURL(downloadUrl);
 
-      setSuccessToast('Combined comparison PDF generated and downloaded successfully!');
+      setSuccessToast(getTranslation(lang, 'combinedPdfSuccessToast'));
       setTimeout(() => setSuccessToast(null), 4000);
     } catch (err: any) {
       alert(`Error: ${err.message}`);
@@ -196,7 +205,7 @@ export function ComparisonView({
       document.body.removeChild(a);
       window.URL.revokeObjectURL(downloadUrl);
 
-      setSuccessToast('Original PDFs archive downloaded successfully!');
+      setSuccessToast(getTranslation(lang, 'originalPdfsZipToast'));
       setTimeout(() => setSuccessToast(null), 4000);
     } catch (err: any) {
       alert(`Error: ${err.message}`);
@@ -204,6 +213,9 @@ export function ComparisonView({
       setDownloadingZip(false);
     }
   };
+
+  const localizedDrug1Name = selectedDrug1 ? getLocalizedDrugName(selectedDrug1.slug, selectedDrug1.name, lang) : '';
+  const localizedDrug2Name = selectedDrug2 ? getLocalizedDrugName(selectedDrug2.slug, selectedDrug2.name, lang) : '';
 
   return (
     <div className="flex flex-col h-full space-y-4">
@@ -213,10 +225,10 @@ export function ComparisonView({
           <div>
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <ArrowLeftRight className="w-5 h-5 text-blue-600" />
-              Side-by-Side Research Comparison
+              {getTranslation(lang, 'comparisonTitle')}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Compare two original research documents with synchronized or independent view controls.
+              {getTranslation(lang, 'comparisonSubtitle')}
             </p>
           </div>
 
@@ -233,7 +245,7 @@ export function ComparisonView({
               ) : (
                 <Layers className="w-4 h-4" />
               )}
-              Download Combined Comparison PDF
+              {getTranslation(lang, 'downloadCombinedPdf')}
             </button>
 
             <button
@@ -247,7 +259,7 @@ export function ComparisonView({
               ) : (
                 <FileArchive className="w-4 h-4 text-slate-600" />
               )}
-              Download Originals (ZIP)
+              {getTranslation(lang, 'downloadBothZip')}
             </button>
           </div>
         </div>
@@ -265,7 +277,7 @@ export function ComparisonView({
           {/* Drug 1 Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Pane A Document:
+              {getTranslation(lang, 'paneA')}
             </label>
             <select
               value={drug1Id}
@@ -274,7 +286,7 @@ export function ComparisonView({
             >
               {drugs.map((d) => (
                 <option key={`drug1-${d.id}`} value={d.id}>
-                  {d.name} {d.categoryName ? `(${d.categoryName})` : ''}
+                  {getLocalizedDrugName(d.slug, d.name, lang)} {d.categoryName ? `(${getLocalizedCategoryName(d.categorySlug || '', d.categoryName, lang)})` : ''}
                 </option>
               ))}
             </select>
@@ -283,7 +295,7 @@ export function ComparisonView({
           {/* Drug 2 Selector */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Pane B Document:
+              {getTranslation(lang, 'paneB')}
             </label>
             <select
               value={drug2Id}
@@ -292,7 +304,7 @@ export function ComparisonView({
             >
               {drugs.map((d) => (
                 <option key={`drug2-${d.id}`} value={d.id}>
-                  {d.name} {d.categoryName ? `(${d.categoryName})` : ''}
+                  {getLocalizedDrugName(d.slug, d.name, lang)} {d.categoryName ? `(${getLocalizedCategoryName(d.categorySlug || '', d.categoryName, lang)})` : ''}
                 </option>
               ))}
             </select>
@@ -303,7 +315,9 @@ export function ComparisonView({
       {/* Mobile Layout & Tab Controls */}
       <div className="flex sm:hidden flex-col bg-white rounded-lg border border-slate-200 overflow-hidden shadow-2xs">
         <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-200 text-xs">
-          <span className="font-semibold text-slate-700">Mobile View Style:</span>
+          <span className="font-semibold text-slate-700">
+            {getTranslation(lang, 'mobileViewStyle')}
+          </span>
           <div className="inline-flex rounded-md p-0.5 bg-slate-200/80">
             <button
               type="button"
@@ -314,7 +328,7 @@ export function ComparisonView({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Tabs
+              {getTranslation(lang, 'tabs')}
             </button>
             <button
               type="button"
@@ -325,7 +339,7 @@ export function ComparisonView({
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              Stacked
+              {getTranslation(lang, 'stacked')}
             </button>
           </div>
         </div>
@@ -341,7 +355,7 @@ export function ComparisonView({
                   : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
-              Pane A: {selectedDrug1?.name || 'Drug 1'}
+              {getTranslation(lang, 'paneA')} {localizedDrug1Name || '1'}
             </button>
             <button
               type="button"
@@ -352,7 +366,7 @@ export function ComparisonView({
                   : 'border-transparent text-slate-500 hover:text-slate-700'
               }`}
             >
-              Pane B: {selectedDrug2?.name || 'Drug 2'}
+              {getTranslation(lang, 'paneB')} {localizedDrug2Name || '2'}
             </button>
           </div>
         )}
@@ -369,15 +383,17 @@ export function ComparisonView({
           <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-800">
             <span className="flex items-center gap-1.5 truncate">
               <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              Pane A: {selectedDrug1?.name}
+              {getTranslation(lang, 'paneA')} {localizedDrug1Name}
             </span>
-            <span className="text-slate-500 text-[11px] shrink-0">Original Document</span>
+            <span className="text-slate-500 text-[11px] shrink-0">
+              {getTranslation(lang, 'originalDocument')}
+            </span>
           </div>
           <div className="flex-1 min-h-[500px]">
             {loading1 ? (
               <div className="h-full flex items-center justify-center p-8 text-slate-400">
                 <Loader2 className="w-6 h-6 animate-spin mr-2 text-blue-600" />
-                Loading {selectedDrug1?.name}...
+                {getTranslation(lang, 'loadingDrug', { name: localizedDrug1Name })}
               </div>
             ) : error1 ? (
               <div className="h-full flex flex-col items-center justify-center p-6 text-center text-red-600">
@@ -388,8 +404,9 @@ export function ComparisonView({
               <PdfViewer
                 pdfBuffer={buffer1}
                 drugId={drug1Id}
-                drugName={selectedDrug1?.name}
+                drugName={localizedDrug1Name}
                 height="100%"
+                lang={lang}
               />
             ) : null}
           </div>
@@ -404,15 +421,17 @@ export function ComparisonView({
           <div className="px-4 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs font-semibold text-slate-800">
             <span className="flex items-center gap-1.5 truncate">
               <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              Pane B: {selectedDrug2?.name}
+              {getTranslation(lang, 'paneB')} {localizedDrug2Name}
             </span>
-            <span className="text-slate-500 text-[11px] shrink-0">Original Document</span>
+            <span className="text-slate-500 text-[11px] shrink-0">
+              {getTranslation(lang, 'originalDocument')}
+            </span>
           </div>
           <div className="flex-1 min-h-[500px]">
             {loading2 ? (
               <div className="h-full flex items-center justify-center p-8 text-slate-400">
                 <Loader2 className="w-6 h-6 animate-spin mr-2 text-blue-600" />
-                Loading {selectedDrug2?.name}...
+                {getTranslation(lang, 'loadingDrug', { name: localizedDrug2Name })}
               </div>
             ) : error2 ? (
               <div className="h-full flex flex-col items-center justify-center p-6 text-center text-red-600">
@@ -423,8 +442,9 @@ export function ComparisonView({
               <PdfViewer
                 pdfBuffer={buffer2}
                 drugId={drug2Id}
-                drugName={selectedDrug2?.name}
+                drugName={localizedDrug2Name}
                 height="100%"
+                lang={lang}
               />
             ) : null}
           </div>

@@ -28,6 +28,7 @@ import {
   fetchPdfBuffer,
   loadSinglePagePdf,
 } from '@/lib/pdf/client-pdf';
+import { getTranslation } from '@/lib/i18n/translations';
 
 interface PdfViewerProps {
   url?: string;
@@ -37,6 +38,7 @@ interface PdfViewerProps {
   onDocumentLoaded?: (pageCount: number) => void;
   className?: string;
   height?: string;
+  lang?: string;
 }
 
 export function PdfViewer({
@@ -47,6 +49,7 @@ export function PdfViewer({
   onDocumentLoaded,
   className = '',
   height = 'calc(100vh - 220px)',
+  lang = 'en',
 }: PdfViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -152,13 +155,13 @@ export function PdfViewer({
 
         // 1. Check client binary cache if drugId is present
         if (!buffer && drugId) {
-          buffer = await getCachedPdfBuffer(drugId);
+          buffer = await getCachedPdfBuffer(drugId, undefined, lang);
         }
 
         // 2. Fetch binary if not yet cached
         if (!buffer) {
           if (drugId) {
-            buffer = await fetchPdfBuffer(drugId, url);
+            buffer = await fetchPdfBuffer(drugId, url, undefined, lang);
           } else if (url) {
             const res = await fetch(url);
             if (!res.ok) throw new Error(`Failed to download PDF (${res.status})`);
@@ -231,7 +234,7 @@ export function PdfViewer({
     return () => {
       isMounted = false;
     };
-  }, [url, initialBuffer, drugId, drugName, calculateFitToWidthScale, onDocumentLoaded, hasReportedView]);
+  }, [url, initialBuffer, drugId, drugName, calculateFitToWidthScale, onDocumentLoaded, hasReportedView, lang]);
 
   // High-DPI, Device-Pixel-Ratio aware rendering with lazy cleanup and RAF scheduling
   const renderPage = useCallback(async () => {
@@ -471,7 +474,7 @@ export function PdfViewer({
           {isRenderingPage && (
             <span className="hidden sm:inline-flex items-center text-[10px] text-blue-400 gap-1 ml-1 font-normal">
               <Loader2 className="w-3 h-3 animate-spin" />
-              Sharpening...
+              {getTranslation(lang, 'sharpening')}
             </span>
           )}
         </div>
@@ -484,7 +487,8 @@ export function PdfViewer({
                 type="button"
                 onClick={handlePrevPage}
                 disabled={currentPage <= 1 || loading}
-                aria-label="Previous Page"
+                aria-label={getTranslation(lang, 'previousPage')}
+                title={getTranslation(lang, 'previousPage')}
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent text-slate-200 transition-all duration-75 touch-manipulation cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -496,7 +500,8 @@ export function PdfViewer({
                 type="button"
                 onClick={handleNextPage}
                 disabled={currentPage >= numPages || loading}
-                aria-label="Next Page"
+                aria-label={getTranslation(lang, 'nextPage')}
+                title={getTranslation(lang, 'nextPage')}
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 disabled:opacity-30 disabled:hover:bg-transparent text-slate-200 transition-all duration-75 touch-manipulation cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
@@ -505,7 +510,7 @@ export function PdfViewer({
           ) : (
             <span className="px-2 py-0.5 text-slate-300 tabular-nums text-[11px] font-semibold flex items-center gap-1">
               <Sparkles className="w-3 h-3 text-blue-400" />
-              Single Page
+              {getTranslation(lang, 'singlePage')}
             </span>
           )}
         </div>
@@ -516,8 +521,8 @@ export function PdfViewer({
             type="button"
             onClick={handleZoomOut}
             disabled={scale <= 0.4 || loading}
-            aria-label="Zoom Out"
-            title="Zoom Out (Min 40%)"
+            aria-label={getTranslation(lang, 'zoomOut')}
+            title={`${getTranslation(lang, 'zoomOut')} (Min 40%)`}
             className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 disabled:opacity-30 text-slate-300 transition-all duration-75 touch-manipulation cursor-pointer"
           >
             <ZoomOut className="w-4 h-4" />
@@ -527,11 +532,11 @@ export function PdfViewer({
             type="button"
             onClick={handleFitWidth}
             disabled={loading}
-            aria-label="Fit to Width"
-            title="Fit to Width"
+            aria-label={getTranslation(lang, 'fitToWidth')}
+            title={getTranslation(lang, 'fitToWidth')}
             className="px-2.5 h-8 text-xs font-semibold rounded-lg bg-slate-700 hover:bg-slate-600 active:bg-slate-500 active:scale-95 text-slate-200 transition-all duration-75 flex items-center touch-manipulation cursor-pointer"
           >
-            Fit
+            {getTranslation(lang, 'fit')}
           </button>
 
           <span className="text-xs text-slate-300 w-10 sm:w-12 text-center tabular-nums font-medium select-none">
@@ -542,8 +547,8 @@ export function PdfViewer({
             type="button"
             onClick={handleZoomIn}
             disabled={scale >= 3.0 || loading}
-            aria-label="Zoom In"
-            title="Zoom In (Max 300%)"
+            aria-label={getTranslation(lang, 'zoomIn')}
+            title={`${getTranslation(lang, 'zoomIn')} (Max 300%)`}
             className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 disabled:opacity-30 text-slate-300 transition-all duration-75 touch-manipulation cursor-pointer"
           >
             <ZoomIn className="w-4 h-4" />
@@ -553,8 +558,8 @@ export function PdfViewer({
             type="button"
             onClick={handleRotate}
             disabled={loading}
-            aria-label="Rotate Page"
-            title="Rotate 90 degrees"
+            aria-label={getTranslation(lang, 'rotatePage')}
+            title={`${getTranslation(lang, 'rotatePage')} (90°)`}
             className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 text-slate-300 transition-all duration-75 touch-manipulation cursor-pointer"
           >
             <RotateCw className="w-4 h-4" />
@@ -563,8 +568,8 @@ export function PdfViewer({
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-            title="Toggle Fullscreen"
+            aria-label={getTranslation(lang, isFullscreen ? 'exitFullscreen' : 'fullscreen')}
+            title={getTranslation(lang, isFullscreen ? 'exitFullscreen' : 'fullscreen')}
             className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 text-slate-300 transition-all duration-75 touch-manipulation cursor-pointer"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -572,10 +577,10 @@ export function PdfViewer({
 
           {drugId && (
             <a
-              href={`/api/download/individual?drugId=${drugId}`}
+              href={`/api/download/individual?drugId=${drugId}&lang=${lang}`}
               download
-              aria-label="Download original PDF"
-              title="Download original PDF"
+              aria-label={getTranslation(lang, 'downloadOriginalPdf')}
+              title={getTranslation(lang, 'downloadOriginalPdf')}
               className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-700 active:bg-slate-600 active:scale-90 text-blue-400 transition-all duration-75 touch-manipulation cursor-pointer"
             >
               <Download className="w-4 h-4" />
@@ -600,22 +605,24 @@ export function PdfViewer({
         {loading && (
           <div className="m-auto flex flex-col items-center justify-center gap-3 text-slate-300 p-8">
             <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-            <p className="text-sm font-medium">Loading high-resolution research publication...</p>
+            <p className="text-sm font-medium">{getTranslation(lang, 'loadingPdf')}</p>
           </div>
         )}
 
         {error && (
           <div className="m-auto flex flex-col items-center justify-center p-6 text-center max-w-md bg-slate-900 border border-red-900/50 rounded-xl">
             <AlertCircle className="w-10 h-10 text-red-400 mb-3" />
-            <h4 className="text-base font-semibold text-slate-200 mb-1">Publication Display Notice</h4>
+            <h4 className="text-base font-semibold text-slate-200 mb-1">
+              {getTranslation(lang, 'pubNotice')}
+            </h4>
             <p className="text-xs text-slate-400 mb-4 leading-relaxed">{error}</p>
             {drugId && (
               <a
-                href={`/api/download/individual?drugId=${drugId}`}
+                href={`/api/download/individual?drugId=${drugId}&lang=${lang}`}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition"
               >
                 <Download className="w-4 h-4" />
-                Download Original PDF
+                {getTranslation(lang, 'downloadOriginalPdf')}
               </a>
             )}
           </div>

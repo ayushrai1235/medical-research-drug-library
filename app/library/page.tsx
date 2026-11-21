@@ -5,6 +5,7 @@ import { getAdminUser } from '@/lib/auth/admin';
 import { getServiceRoleSupabaseClient } from '@/lib/supabase/service-role';
 import { Header } from '@/components/library/Header';
 import { DrugList, CategoryData } from '@/components/library/DrugList';
+import { getTranslation } from '@/lib/i18n/translations';
 import { BookOpen, Loader2 } from 'lucide-react';
 
 export default async function LibraryPage() {
@@ -51,6 +52,8 @@ export default async function LibraryPage() {
     drugs: drugsList.filter((d) => d.category_id === cat.id),
   }));
 
+  const userLang = researchSession?.preferredLanguage || 'en';
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <Header
@@ -72,13 +75,18 @@ export default async function LibraryPage() {
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold text-blue-800 uppercase tracking-wider mb-1">
               <BookOpen className="w-3.5 h-3.5" />
-              Approved Document Library
+              {getTranslation(userLang, 'approvedDocLibrary')}
+              {userLang === 'gu' && (
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 normal-case tracking-normal">
+                  ગુજરાતી (૧૮ દસ્તાવેજો ઉપલબ્ધ)
+                </span>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-              Clinical Research Documents
+              {getTranslation(userLang, 'clinicalResearchDocs')}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-              Select documents to compare, download individually, or bundle into a single research archive.
+              {getTranslation(userLang, 'libraryDescription')}
             </p>
           </div>
         </div>
@@ -87,10 +95,10 @@ export default async function LibraryPage() {
         <Suspense fallback={
           <div className="flex items-center justify-center p-12 text-slate-400 gap-2">
             <Loader2 className="w-5 h-5 animate-spin text-blue-600" />
-            <span className="text-xs">Loading document catalog...</span>
+            <span className="text-xs">{getTranslation(userLang, 'loadingCatalog')}</span>
           </div>
         }>
-          <DrugList categories={categoriesWithDrugs} />
+          <DrugList categories={categoriesWithDrugs} lang={userLang} />
         </Suspense>
       </main>
     </div>

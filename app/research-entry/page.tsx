@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { BookOpen, ArrowLeft, Loader2, Info, Check, Globe, Shield } from 'lucide-react';
+import { getTranslation } from '@/lib/i18n/translations';
 
 export default function ResearchEntryPage() {
   const router = useRouter();
@@ -18,11 +19,11 @@ export default function ResearchEntryPage() {
 
     const trimmed = displayName.trim();
     if (trimmed.length < 2) {
-      setError('Please enter a display name with at least 2 characters.');
+      setError(getTranslation(language, 'nameLengthMinError'));
       return;
     }
     if (trimmed.length > 50) {
-      setError('Display name must be under 50 characters.');
+      setError(getTranslation(language, 'nameLengthMaxError'));
       return;
     }
 
@@ -61,7 +62,7 @@ export default function ResearchEntryPage() {
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800 transition mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
-          Back to Selection
+          {getTranslation(language, 'backToSelection')}
         </Link>
 
         {/* Header Icon & Title */}
@@ -70,10 +71,10 @@ export default function ResearchEntryPage() {
             <BookOpen className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-           User Access
+            {getTranslation(language, 'userAccess')}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Enter your display name to begin your session.
+            {getTranslation(language, 'userAccessDesc')}
           </p>
         </div>
 
@@ -89,21 +90,21 @@ export default function ResearchEntryPage() {
             {/* Display Name Input */}
             <div>
               <label htmlFor="displayName" className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">
-                Display Name <span className="text-red-500">*</span>
+                {getTranslation(language, 'displayNameLabel')} <span className="text-red-500">*</span>
               </label>
               <input
                 id="displayName"
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="Enter your name"
+                placeholder={getTranslation(language, 'displayNamePlaceholder')}
                 required
                 autoFocus
                 maxLength={50}
                 className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
               />
               <p className="mt-1 text-[11px] text-slate-500">
-                Visible in your session and associated with document access activity logs.
+                {getTranslation(language, 'nameHelpText')}
               </p>
             </div>
 
@@ -111,7 +112,7 @@ export default function ResearchEntryPage() {
             <div>
               <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <Globe className="w-3.5 h-3.5 text-blue-600" />
-                Select Language
+                {getTranslation(language, 'langPreference')}
               </label>
               <div className="grid grid-cols-1 gap-2.5">
                 {/* English - Active */}
@@ -124,13 +125,36 @@ export default function ResearchEntryPage() {
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
+                    <span className={`w-2.5 h-2.5 rounded-full ${language === 'en' ? 'bg-blue-600' : 'bg-slate-300'}`} />
                     <div>
                       <p className="text-xs font-bold">English</p>
-                      <p className="text-[11px] text-slate-500">Complete library publications available</p>
+                      <p className="text-[11px] text-slate-500">
+                        {getTranslation(language, 'full19Pubs')}
+                      </p>
                     </div>
                   </div>
                   {language === 'en' && <Check className="w-4 h-4 text-blue-600" />}
+                </label>
+
+                {/* Gujarati - Active */}
+                <label
+                  onClick={() => setLanguage('gu')}
+                  className={`flex items-center justify-between p-3 rounded-lg border-2 cursor-pointer transition ${
+                    language === 'gu'
+                      ? 'border-blue-600 bg-blue-50/50 text-blue-900'
+                      : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className={`w-2.5 h-2.5 rounded-full ${language === 'gu' ? 'bg-blue-600' : 'bg-slate-300'}`} />
+                    <div>
+                      <p className="text-xs font-bold">ગુજરાતી (Gujarati)</p>
+                      <p className="text-[11px] text-slate-500">
+                        {getTranslation(language, 'guPubsCount')}
+                      </p>
+                    </div>
+                  </div>
+                  {language === 'gu' && <Check className="w-4 h-4 text-blue-600" />}
                 </label>
 
                 {/* Hindi - Disabled */}
@@ -139,25 +163,13 @@ export default function ResearchEntryPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
                     <div>
                       <p className="text-xs font-semibold">हिन्दी (Hindi)</p>
-                      <p className="text-[11px] text-slate-400">Translations in review</p>
+                      <p className="text-[11px] text-slate-400">
+                        {getTranslation(language, 'translationsInReview')}
+                      </p>
                     </div>
                   </div>
                   <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-200 text-slate-600 rounded">
-                    Coming Soon
-                  </span>
-                </div>
-
-                {/* Gujarati - Disabled */}
-                <div className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-slate-50/80 text-slate-400 cursor-not-allowed opacity-75">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-slate-300" />
-                    <div>
-                      <p className="text-xs font-semibold">ગુજરાતી (Gujarati)</p>
-                      <p className="text-[11px] text-slate-400">Translations in review</p>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 text-[10px] font-semibold bg-slate-200 text-slate-600 rounded">
-                    Coming Soon
+                    {getTranslation(language, 'comingSoon')}
                   </span>
                 </div>
               </div>
@@ -167,7 +179,7 @@ export default function ResearchEntryPage() {
             <div className="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
               <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
               <span>
-                A unique internal session UUID is generated for every user. The display name is not identity verification and does not require an email or password.
+                {getTranslation(language, 'sessionIdentityNotice')}
               </span>
             </div>
 
@@ -180,10 +192,10 @@ export default function ResearchEntryPage() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                  Initializing Research Session...
+                  {getTranslation(language, 'initializingSession')}
                 </>
               ) : (
-                'Enter Library'
+                getTranslation(language, 'enterLibrary')
               )}
             </button>
           </form>
@@ -191,7 +203,7 @@ export default function ResearchEntryPage() {
           {/* Admin Navigation */}
           <div className="mt-6 pt-5 border-t border-slate-200 text-center">
             <p className="text-xs text-slate-500 font-medium">
-              Are you an Admin?
+              {language === 'gu' ? 'શું તમે એડમિન છો?' : 'Are you an Admin?'}
             </p>
             <div className="mt-2">
               <Link
@@ -199,7 +211,7 @@ export default function ResearchEntryPage() {
                 className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-300 rounded-lg text-xs font-semibold transition"
               >
                 <Shield className="w-3.5 h-3.5 text-slate-600" />
-                <span>Admin Sign In</span>
+                <span>{getTranslation(language, 'adminLogin')}</span>
               </Link>
             </div>
           </div>

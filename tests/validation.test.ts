@@ -29,7 +29,7 @@ describe('Validation Schemas', () => {
     expect(invalidEmpty.success).toBe(false);
   });
 
-  it('rejects unready languages (Hindi/Gujarati Coming Soon)', () => {
+  it('rejects unready languages (Hindi Coming Soon) and accepts English & Gujarati', () => {
     const hindi = researchSessionSchema.safeParse({
       displayName: 'Dr. Ramesh',
       language: 'hi',
@@ -40,7 +40,7 @@ describe('Validation Schemas', () => {
       displayName: 'Dr. Patel',
       language: 'gu',
     });
-    expect(gujarati.success).toBe(false);
+    expect(gujarati.success).toBe(true);
   });
 
   it('validates admin login credentials', () => {

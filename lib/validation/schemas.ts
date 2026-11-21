@@ -9,8 +9,8 @@ export const researchSessionSchema = z.object({
     .refine((val) => !/^[0-9]+$/.test(val), {
       message: 'Display name must contain letters',
     }),
-  language: z.enum(['en', 'hi', 'gu']).default('en').refine((val) => val === 'en', {
-    message: 'Hindi and Gujarati are coming soon. Only English is currently available.',
+  language: z.enum(['en', 'hi', 'gu']).default('en').refine((val) => val === 'en' || val === 'gu', {
+    message: 'Hindi is coming soon. English and Gujarati are currently available.',
   }),
 });
 
@@ -38,12 +38,14 @@ export const activityEventSchema = z.object({
 export const signedUrlRequestSchema = z.union([
   z.object({
     drugId: z.string().uuid({ message: 'Valid drug UUID is required' }),
+    language: z.enum(['en', 'gu']).optional().default('en'),
   }),
   z.object({
     drugIds: z
       .array(z.string().uuid({ message: 'Valid drug UUID is required' }))
       .min(1, { message: 'At least one drug ID is required' })
       .max(19, { message: 'Cannot exceed 19 drugs' }),
+    language: z.enum(['en', 'gu']).optional().default('en'),
   }),
 ]);
 

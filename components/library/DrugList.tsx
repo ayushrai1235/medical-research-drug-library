@@ -22,6 +22,11 @@ import {
   Filter,
 } from 'lucide-react';
 import { SelectionBar } from '@/components/library/SelectionBar';
+import {
+  getTranslation,
+  getLocalizedCategoryName,
+  getLocalizedDrugName,
+} from '@/lib/i18n/translations';
 
 export interface CategoryData {
   id: string;
@@ -45,23 +50,30 @@ export interface DrugData {
 
 interface DrugListProps {
   categories: CategoryData[];
+  lang?: string;
 }
 
 // Memoized DrugRow to avoid re-rendering all 19 cards on single-item selection changes
 const DrugRow = React.memo(function DrugRow({
   drug,
   categoryName,
+  categorySlug,
   isSelected,
   currentSearchString,
+  lang = 'en',
   onToggle,
 }: {
   drug: DrugData;
   categoryName: string;
+  categorySlug: string;
   isSelected: boolean;
   currentSearchString: string;
+  lang?: string;
   onToggle: (id: string) => void;
 }) {
-  const isAvailable = drug.pdf_status === 'uploaded';
+  const isAvailable = lang === 'gu'
+    ? drug.slug !== 'miglitol' && drug.pdf_status === 'uploaded'
+    : drug.pdf_status === 'uploaded';
   const detailHref = currentSearchString
     ? `/drugs/${drug.slug}?from=${encodeURIComponent(currentSearchString)}`
     : `/drugs/${drug.slug}`;
@@ -71,6 +83,9 @@ const DrugRow = React.memo(function DrugRow({
       sessionStorage.setItem('library_scroll_pos', String(window.scrollY));
     }
   };
+
+  const localizedDrugName = getLocalizedDrugName(drug.slug, drug.name, lang);
+  const localizedCategoryName = getLocalizedCategoryName(categorySlug, categoryName, lang);
 
   return (
     <div
@@ -83,7 +98,7 @@ const DrugRow = React.memo(function DrugRow({
         <button
           type="button"
           onClick={() => onToggle(drug.id)}
-          aria-label={`Select ${drug.name}`}
+          aria-label={`Select ${localizedDrugName}`}
           className="p-1.5 -m-1 text-slate-400 hover:text-blue-600 active:scale-90 transition-transform shrink-0 touch-manipulation cursor-pointer"
         >
           {isSelected ? (
@@ -99,10 +114,10 @@ const DrugRow = React.memo(function DrugRow({
             onClick={handleSaveScroll}
             className="text-sm font-semibold text-slate-900 hover:text-blue-700 active:text-blue-900 transition flex items-center gap-2 truncate touch-manipulation"
           >
-            {drug.name}
+            {localizedDrugName}
           </Link>
           <span className="text-[11px] text-slate-400 truncate">
-            {categoryName} • Deterministic Storage: {drug.pdf_storage_path || 'Pending upload'}
+            {localizedCategoryName} • {getTranslation(lang, 'storageLabel')} {drug.pdf_storage_path || getTranslation(lang, 'pendingUpload')}
           </span>
         </div>
       </div>
@@ -120,12 +135,12 @@ const DrugRow = React.memo(function DrugRow({
           {isAvailable ? (
             <>
               <CheckCircle className="w-3 h-3 text-emerald-600" />
-              PDF Available
+              {getTranslation(lang, 'pdfAvailable')}
             </>
           ) : (
             <>
               <AlertCircle className="w-3 h-3 text-amber-600" />
-              Unavailable
+              {getTranslation(lang, 'unavailable')}
             </>
           )}
         </span>
@@ -137,16 +152,16 @@ const DrugRow = React.memo(function DrugRow({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 active:bg-blue-200 active:scale-[0.97] rounded-lg transition-all duration-75 touch-manipulation shrink-0"
         >
           <FileText className="w-3.5 h-3.5" />
-          View PDF
+          {getTranslation(lang, 'viewPdf')}
         </Link>
 
         {/* Direct Download Action */}
         {isAvailable && (
           <a
-            href={`/api/download/individual?drugId=${drug.id}`}
+            href={`/api/download/individual?drugId=${drug.id}&lang=${lang}`}
             download
-            aria-label={`Download ${drug.name} PDF`}
-            title={`Download ${drug.name} PDF`}
+            aria-label={`${getTranslation(lang, 'downloadPdf')} ${localizedDrugName}`}
+            title={`${getTranslation(lang, 'downloadPdf')} ${localizedDrugName}`}
             className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 active:scale-90 active:bg-slate-200 rounded-lg transition-transform duration-75 touch-manipulation shrink-0"
           >
             <Download className="w-4 h-4" />
@@ -157,7 +172,7 @@ const DrugRow = React.memo(function DrugRow({
   );
 });
 
-export function DrugList({ categories }: DrugListProps) {
+export function DrugList({ categories, lang = 'en' }: DrugListProps) {
   const searchParams = useSearchParams();
 
   // Validate initial category safely against approved categories
@@ -283,9 +298,13 @@ export function DrugList({ categories }: DrugListProps) {
         const query = deferredSearchQuery.trim().toLowerCase();
         const matchingDrugs = cat.drugs.filter((d) => {
           if (!query) return true;
+          const localizedName = getLocalizedDrugName(d.slug, d.name, lang).toLowerCase();
+          const localizedCat = getLocalizedCategoryName(cat.slug, cat.name, lang).toLowerCase();
           return (
             d.name.toLowerCase().includes(query) ||
-            cat.name.toLowerCase().includes(query)
+            cat.name.toLowerCase().includes(query) ||
+            localizedName.includes(query) ||
+            localizedCat.includes(query)
           );
         });
 
@@ -358,7 +377,7 @@ export function DrugList({ categories }: DrugListProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by drug name or category..."
+              placeholder={getTranslation(lang, 'searchPlaceholder')}
               className="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
             />
             {searchQuery && (
@@ -370,7 +389,7 @@ export function DrugList({ categories }: DrugListProps) {
                 }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 active:scale-90 text-xs font-semibold p-1 touch-manipulation cursor-pointer"
               >
-                Clear
+                {getTranslation(lang, 'clear')}
               </button>
             )}
           </div>
@@ -378,14 +397,17 @@ export function DrugList({ categories }: DrugListProps) {
           {/* Result Count and Bulk Select */}
           <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end text-xs text-slate-600">
             <span>
-              Showing <strong className="text-slate-900">{totalVisibleDrugs}</strong> of 19 drugs
+              {getTranslation(lang, 'showingDrugs', {
+                visible: totalVisibleDrugs,
+                total: 19,
+              })}
             </span>
             <button
               type="button"
               onClick={handleSelectAllVisible}
               className="text-blue-700 hover:text-blue-800 active:scale-95 font-semibold text-xs transition-transform touch-manipulation cursor-pointer"
             >
-              Select / Deselect Visible
+              {getTranslation(lang, 'selectDeselectVisible')}
             </button>
           </div>
         </div>
@@ -394,7 +416,7 @@ export function DrugList({ categories }: DrugListProps) {
         <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs no-scrollbar">
           <span className="text-slate-400 flex items-center gap-1 shrink-0 font-medium mr-1">
             <Filter className="w-3.5 h-3.5" />
-            Categories:
+            {getTranslation(lang, 'categoriesLabel')}
           </span>
           <button
             type="button"
@@ -405,7 +427,7 @@ export function DrugList({ categories }: DrugListProps) {
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            All (7 Categories)
+            {getTranslation(lang, 'allCategories')}
           </button>
           {categories.map((cat) => (
             <button
@@ -418,7 +440,7 @@ export function DrugList({ categories }: DrugListProps) {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              {cat.name} ({cat.drugs.length})
+              {getLocalizedCategoryName(cat.slug, cat.name, lang)} ({cat.drugs.length})
             </button>
           ))}
         </div>
@@ -428,9 +450,11 @@ export function DrugList({ categories }: DrugListProps) {
       {filteredCategories.length === 0 ? (
         <div className="text-center py-16 bg-white border border-slate-200 rounded-xl p-8">
           <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <h3 className="text-base font-semibold text-slate-800 mb-1">No matching documents found</h3>
+          <h3 className="text-base font-semibold text-slate-800 mb-1">
+            {getTranslation(lang, 'noMatchingDocs')}
+          </h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">
-            Try adjusting your search query or select &quot;All Categories&quot; to see all 19 approved drug documents.
+            {getTranslation(lang, 'noMatchingPrompt')}
           </p>
         </div>
       ) : (
@@ -442,11 +466,11 @@ export function DrugList({ categories }: DrugListProps) {
                 <div className="flex items-center gap-2">
                   <span className="w-2 h-2 rounded-full bg-blue-600" />
                   <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-                    {cat.name}
+                    {getLocalizedCategoryName(cat.slug, cat.name, lang)}
                   </h3>
                 </div>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700">
-                  {cat.drugs.length} {cat.drugs.length === 1 ? 'drug' : 'drugs'}
+                  {cat.drugs.length} {getTranslation(lang, cat.drugs.length === 1 ? 'drugUnit' : 'drugsUnit')}
                 </span>
               </div>
 
@@ -457,8 +481,10 @@ export function DrugList({ categories }: DrugListProps) {
                     key={drug.id}
                     drug={drug}
                     categoryName={cat.name}
+                    categorySlug={cat.slug}
                     isSelected={selectedDrugIds.includes(drug.id)}
                     currentSearchString={currentSearchString}
+                    lang={lang}
                     onToggle={toggleSelectDrug}
                   />
                 ))}
@@ -472,6 +498,7 @@ export function DrugList({ categories }: DrugListProps) {
       <SelectionBar
         selectedDrugIds={selectedDrugIds}
         onClearSelection={handleClearSelection}
+        lang={lang}
       />
     </div>
   );

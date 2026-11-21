@@ -60,15 +60,18 @@ async function openBrowserCache(): Promise<Cache | null> {
  */
 export async function getCachedPdfBuffer(
   drugId: string,
-  expectedUpdatedAt?: string
+  expectedUpdatedAt?: string,
+  lang: string = 'en'
 ): Promise<ArrayBuffer | null> {
+  const cacheKey = `${drugId}:${lang}`;
   // 1. Check in-memory Map first (instant 0ms retrieval)
-  const mem = memoryPdfCache.get(drugId);
+  const mem = memoryPdfCache.get(cacheKey) || memoryPdfCache.get(drugId);
   if (mem) {
     if (!expectedUpdatedAt || !mem.updatedAt || mem.updatedAt === expectedUpdatedAt) {
       return mem.buffer;
     }
     // Document was updated on server, invalidate memory cache
+    memoryPdfCache.delete(cacheKey);
     memoryPdfCache.delete(drugId);
   }
 
@@ -76,12 +79,12 @@ export async function getCachedPdfBuffer(
   try {
     const cache = await openBrowserCache();
     if (cache) {
-      const match = await cache.match(`/cached-pdf/${drugId}`);
+      const match = (await cache.match(`/cached-pdf/${drugId}?lang=${lang}`)) || (await cache.match(`/cached-pdf/${drugId}`));
       if (match) {
         const storedUpdatedAt = match.headers.get('x-updated-at');
         if (!expectedUpdatedAt || !storedUpdatedAt || storedUpdatedAt === expectedUpdatedAt) {
           const buffer = await match.arrayBuffer();
-          memoryPdfCache.set(drugId, {
+          memoryPdfCache.set(cacheKey, {
             buffer,
             updatedAt: storedUpdatedAt || undefined,
             timestamp: Date.now(),
@@ -89,6 +92,7 @@ export async function getCachedPdfBuffer(
           return buffer;
         } else {
           // Document was updated, delete stale cache entry
+          await cache.delete(`/cached-pdf/${drugId}?lang=${lang}`);
           await cache.delete(`/cached-pdf/${drugId}`);
         }
       }
@@ -106,9 +110,11 @@ export async function getCachedPdfBuffer(
 export async function setCachedPdfBuffer(
   drugId: string,
   buffer: ArrayBuffer,
-  updatedAt?: string
+  updatedAt?: string,
+  lang: string = 'en'
 ): Promise<void> {
-  memoryPdfCache.set(drugId, {
+  const cacheKey = `${drugId}:${lang}`;
+  memoryPdfCache.set(cacheKey, {
     buffer,
     updatedAt,
     timestamp: Date.now(),
@@ -121,7 +127,7 @@ export async function setCachedPdfBuffer(
       headers.set('Content-Type', 'application/pdf');
       if (updatedAt) headers.set('x-updated-at', updatedAt);
       const res = new Response(buffer.slice(0), { headers });
-      await cache.put(`/cached-pdf/${drugId}`, res);
+      await cache.put(`/cached-pdf/${drugId}?lang=${lang}`, res);
     }
   } catch (err) {
     console.warn('CacheStorage write error:', err);
@@ -131,14 +137,28 @@ export async function setCachedPdfBuffer(
 /**
  * Clear cached PDF (for explicit invalidation on updates)
  */
-export async function invalidateCachedPdf(drugId: string): Promise<void> {
-  memoryPdfCache.delete(drugId);
-  try {
-    const cache = await openBrowserCache();
-    if (cache) {
-      await cache.delete(`/cached-pdf/${drugId}`);
-    }
-  } catch {}
+export async function invalidateCachedPdf(drugId: string, lang?: string): Promise<void> {
+  if (lang) {
+    memoryPdfCache.delete(`${drugId}:${lang}`);
+    try {
+      const cache = await openBrowserCache();
+      if (cache) {
+        await cache.delete(`/cached-pdf/${drugId}?lang=${lang}`);
+      }
+    } catch {}
+  } else {
+    memoryPdfCache.delete(`${drugId}:en`);
+    memoryPdfCache.delete(`${drugId}:gu`);
+    memoryPdfCache.delete(drugId);
+    try {
+      const cache = await openBrowserCache();
+      if (cache) {
+        await cache.delete(`/cached-pdf/${drugId}?lang=en`);
+        await cache.delete(`/cached-pdf/${drugId}?lang=gu`);
+        await cache.delete(`/cached-pdf/${drugId}`);
+      }
+    } catch {}
+  }
 }
 
 /**
@@ -147,17 +167,19 @@ export async function invalidateCachedPdf(drugId: string): Promise<void> {
 export async function fetchPdfBuffer(
   drugId: string,
   signedUrl?: string,
-  updatedAt?: string
+  updatedAt?: string,
+  lang: string = 'en'
 ): Promise<ArrayBuffer> {
+  const fetchKey = `${drugId}:${lang}`;
   // Check cache first
-  const cached = await getCachedPdfBuffer(drugId, updatedAt);
+  const cached = await getCachedPdfBuffer(drugId, updatedAt, lang);
   if (cached) {
     return cached;
   }
 
-  // Check if there is an in-flight request for the exact same drug
-  if (inFlightFetches.has(drugId)) {
-    return inFlightFetches.get(drugId)!;
+  // Check if there is an in-flight request for the exact same drug and language
+  if (inFlightFetches.has(fetchKey)) {
+    return inFlightFetches.get(fetchKey)!;
   }
 
   const fetchPromise = (async () => {
@@ -169,7 +191,7 @@ export async function fetchPdfBuffer(
         const res = await fetch('/api/files/signed-url', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ drugId }),
+          body: JSON.stringify({ drugId, language: lang }),
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -191,14 +213,14 @@ export async function fetchPdfBuffer(
       }
 
       const buffer = await pdfRes.arrayBuffer();
-      await setCachedPdfBuffer(drugId, buffer, freshUpdatedAt);
+      await setCachedPdfBuffer(drugId, buffer, freshUpdatedAt, lang);
       return buffer;
     } finally {
-      inFlightFetches.delete(drugId);
+      inFlightFetches.delete(fetchKey);
     }
   })();
 
-  inFlightFetches.set(drugId, fetchPromise);
+  inFlightFetches.set(fetchKey, fetchPromise);
   return fetchPromise;
 }
 
@@ -210,7 +232,8 @@ export async function fetchPdfBuffer(
  */
 export async function fetchParallelComparisonPdfs(
   drug1Id: string,
-  drug2Id: string
+  drug2Id: string,
+  lang: string = 'en'
 ): Promise<{
   buffer1: ArrayBuffer;
   buffer2: ArrayBuffer;
@@ -219,8 +242,8 @@ export async function fetchParallelComparisonPdfs(
 }> {
   // 1. Check existing caches simultaneously
   const [cached1, cached2] = await Promise.all([
-    getCachedPdfBuffer(drug1Id),
-    getCachedPdfBuffer(drug2Id),
+    getCachedPdfBuffer(drug1Id, undefined, lang),
+    getCachedPdfBuffer(drug2Id, undefined, lang),
   ]);
 
   const missingIds: string[] = [];
@@ -234,7 +257,7 @@ export async function fetchParallelComparisonPdfs(
       const res = await fetch('/api/files/signed-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ drugIds: missingIds }),
+        body: JSON.stringify({ drugIds: missingIds, language: lang }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -251,10 +274,10 @@ export async function fetchParallelComparisonPdfs(
   const [buffer1, buffer2] = await Promise.all([
     cached1
       ? Promise.resolve(cached1)
-      : fetchPdfBuffer(drug1Id, signedUrls[drug1Id]?.signedUrl, signedUrls[drug1Id]?.updatedAt),
+      : fetchPdfBuffer(drug1Id, signedUrls[drug1Id]?.signedUrl, signedUrls[drug1Id]?.updatedAt, lang),
     cached2
       ? Promise.resolve(cached2)
-      : fetchPdfBuffer(drug2Id, signedUrls[drug2Id]?.signedUrl, signedUrls[drug2Id]?.updatedAt),
+      : fetchPdfBuffer(drug2Id, signedUrls[drug2Id]?.signedUrl, signedUrls[drug2Id]?.updatedAt, lang),
   ]);
 
   return {
@@ -275,15 +298,16 @@ export function loadComparisonConcurrently(
   onDrug1Ready: (buffer: ArrayBuffer) => void,
   onDrug2Ready: (buffer: ArrayBuffer) => void,
   onError1: (err: any) => void,
-  onError2: (err: any) => void
+  onError2: (err: any) => void,
+  lang: string = 'en'
 ): () => void {
   let isCancelled = false;
 
   (async () => {
     // 1. Check in-memory/CacheStorage caches first
     const [c1, c2] = await Promise.all([
-      getCachedPdfBuffer(drug1Id),
-      getCachedPdfBuffer(drug2Id),
+      getCachedPdfBuffer(drug1Id, undefined, lang),
+      getCachedPdfBuffer(drug2Id, undefined, lang),
     ]);
 
     if (isCancelled) return;
@@ -303,7 +327,7 @@ export function loadComparisonConcurrently(
       const res = await fetch('/api/files/signed-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ drugIds: missingIds }),
+        body: JSON.stringify({ drugIds: missingIds, language: lang }),
       });
       if (res.ok) {
         const data = await res.json();
@@ -317,7 +341,7 @@ export function loadComparisonConcurrently(
 
     // 3. Download missing binaries concurrently in parallel
     if (!c1) {
-      fetchPdfBuffer(drug1Id, signedUrls[drug1Id]?.signedUrl, signedUrls[drug1Id]?.updatedAt)
+      fetchPdfBuffer(drug1Id, signedUrls[drug1Id]?.signedUrl, signedUrls[drug1Id]?.updatedAt, lang)
         .then((buf) => {
           if (!isCancelled) onDrug1Ready(buf);
         })
@@ -327,7 +351,7 @@ export function loadComparisonConcurrently(
     }
 
     if (!c2) {
-      fetchPdfBuffer(drug2Id, signedUrls[drug2Id]?.signedUrl, signedUrls[drug2Id]?.updatedAt)
+      fetchPdfBuffer(drug2Id, signedUrls[drug2Id]?.signedUrl, signedUrls[drug2Id]?.updatedAt, lang)
         .then((buf) => {
           if (!isCancelled) onDrug2Ready(buf);
         })

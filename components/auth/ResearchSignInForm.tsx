@@ -12,6 +12,7 @@ import {
   Shield,
   BookOpen,
 } from 'lucide-react';
+import { getTranslation } from '@/lib/i18n/translations';
 
 interface ResearchSignInFormProps {
   activeSession?: {
@@ -19,15 +20,21 @@ interface ResearchSignInFormProps {
     displayName: string;
     preferredLanguage: string;
   } | null;
+  onLanguageChange?: (lang: 'en' | 'hi' | 'gu') => void;
 }
 
-export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
+export function ResearchSignInForm({ activeSession, onLanguageChange }: ResearchSignInFormProps) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState(activeSession?.displayName || '');
-  const [language, setLanguage] = useState<'en' | 'hi' | 'gu'>('en');
+  const [language, setLanguage] = useState<'en' | 'hi' | 'gu'>((activeSession?.preferredLanguage as any) || 'en');
   const [loading, setLoading] = useState(false);
   const [isNavigating, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+
+  const handleSelectLanguage = (newLang: 'en' | 'hi' | 'gu') => {
+    setLanguage(newLang);
+    onLanguageChange?.(newLang);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,11 +42,11 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
 
     const trimmed = displayName.trim();
     if (trimmed.length < 2) {
-      setError('Please enter a display name with at least 2 characters.');
+      setError(getTranslation(language, 'nameLengthMinError'));
       return;
     }
     if (trimmed.length > 50) {
-      setError('Display name must be 50 characters or fewer.');
+      setError(getTranslation(language, 'nameLengthMaxError'));
       return;
     }
 
@@ -79,7 +86,9 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
               <div className="truncate">
-                <p className="text-xs text-blue-700 font-medium">Active Session</p>
+                <p className="text-xs text-blue-700 font-medium">
+                  {getTranslation(language, 'activeSession')}
+                </p>
                 <p className="text-sm font-bold text-blue-950 truncate">
                   {activeSession.displayName}
                 </p>
@@ -89,7 +98,7 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
               href="/library"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold rounded-lg shadow-2xs transition shrink-0"
             >
-              Open Library
+              {getTranslation(language, 'openLibrary')}
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
@@ -104,10 +113,10 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
           </div>
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-               User Sign In
+              {getTranslation(language, 'userSignIn')}
             </h2>
             <p className="text-xs text-slate-500">
-              Enter your display name to start or resume exploring
+              {getTranslation(language, 'enterNameSubtitle')}
             </p>
           </div>
         </div>
@@ -125,20 +134,20 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
               htmlFor="landingDisplayName"
               className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5"
             >
-               Display Name <span className="text-red-500">*</span>
+              {getTranslation(language, 'displayNameLabel')} <span className="text-red-500">*</span>
             </label>
             <input
               id="landingDisplayName"
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Enter your name"
+              placeholder={getTranslation(language, 'displayNamePlaceholder')}
               required
               maxLength={50}
               className="w-full h-11 sm:h-12 px-3.5 text-sm sm:text-base bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              Visible during your session and recorded in document access telemetry.
+              {getTranslation(language, 'nameHelpText')}
             </p>
           </div>
 
@@ -146,13 +155,13 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
           <div>
             <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5 text-blue-600" />
-              Language Preference
+              {getTranslation(language, 'langPreference')}
             </label>
             <div className="space-y-2">
               {/* English */}
               <button
                 type="button"
-                onClick={() => setLanguage('en')}
+                onClick={() => handleSelectLanguage('en')}
                 className={`w-full flex items-center justify-between p-2.5 sm:p-3 rounded-xl border-2 text-left transition ${
                   language === 'en'
                     ? 'border-blue-600 bg-blue-50/40 text-blue-950 font-semibold'
@@ -160,33 +169,46 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
                 }`}
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
+                  <span className={`w-2.5 h-2.5 rounded-full ${language === 'en' ? 'bg-blue-600' : 'bg-slate-300'} shrink-0`} />
                   <div>
                     <p className="text-xs font-bold">English</p>
-                    <p className="text-[11px] text-slate-500">Full 19 drug publications active</p>
+                    <p className="text-[11px] text-slate-500">
+                      {getTranslation(language, 'full19Pubs')}
+                    </p>
                   </div>
                 </div>
                 {language === 'en' && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
               </button>
 
-              {/* Hindi & Gujarati - Disabled */}
-              <div className="grid grid-cols-2 gap-2">
-                <div className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-400 flex items-center justify-between text-left opacity-75 cursor-not-allowed">
+              {/* Gujarati */}
+              <button
+                type="button"
+                onClick={() => handleSelectLanguage('gu')}
+                className={`w-full flex items-center justify-between p-2.5 sm:p-3 rounded-xl border-2 text-left transition ${
+                  language === 'gu'
+                    ? 'border-blue-600 bg-blue-50/40 text-blue-950 font-semibold'
+                    : 'border-slate-200 hover:border-slate-300 text-slate-700'
+                }`}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className={`w-2.5 h-2.5 rounded-full ${language === 'gu' ? 'bg-blue-600' : 'bg-slate-300'} shrink-0`} />
                   <div>
-                    <p className="text-[11px] font-semibold">हिन्दी (Hindi)</p>
-                    <span className="text-[9px] uppercase tracking-wider font-semibold text-slate-500">
-                      Coming Soon
-                    </span>
+                    <p className="text-xs font-bold">ગુજરાતી (Gujarati)</p>
+                    <p className="text-[11px] text-slate-500">
+                      {getTranslation(language, 'guPubsCount')}
+                    </p>
                   </div>
                 </div>
+                {language === 'gu' && <Check className="w-4 h-4 text-blue-600 shrink-0" />}
+              </button>
 
-                <div className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-400 flex items-center justify-between text-left opacity-75 cursor-not-allowed">
-                  <div>
-                    <p className="text-[11px] font-semibold">ગુજરાતી (Gujarati)</p>
-                    <span className="text-[9px] uppercase tracking-wider font-semibold text-slate-500">
-                      Coming Soon
-                    </span>
-                  </div>
+              {/* Hindi - Disabled */}
+              <div className="p-2 sm:p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 text-slate-400 flex items-center justify-between text-left opacity-75 cursor-not-allowed">
+                <div>
+                  <p className="text-[11px] font-semibold">हिन्दी (Hindi)</p>
+                  <span className="text-[9px] uppercase tracking-wider font-semibold text-slate-500">
+                    {getTranslation(language, 'comingSoon')}
+                  </span>
                 </div>
               </div>
             </div>
@@ -201,32 +223,16 @@ export function ResearchSignInForm({ activeSession }: ResearchSignInFormProps) {
             {loading || isNavigating ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>{isNavigating ? 'Opening Library...' : 'Initializing Session...'}</span>
+                <span>{isNavigating ? getTranslation(language, 'openingLibrary') : getTranslation(language, 'initializingSession')}</span>
               </>
             ) : (
               <>
-                <span>Continue as User</span>
+                <span>{getTranslation(language, 'continueAsUser')}</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
           </button>
         </form>
-
-        {/* Separator & Admin Navigation
-        <div className="mt-6 pt-5 border-t border-slate-200 text-center">
-          <p className="text-xs sm:text-sm text-slate-500 font-medium">
-            Are you an Admin?
-          </p>
-          <div className="mt-2.5">
-            <Link
-              href="/admin-login"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 bg-slate-50 hover:bg-slate-100 active:bg-slate-200 active:scale-[0.98] text-slate-700 hover:text-slate-900 border border-slate-300 hover:border-slate-400 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-75 shadow-2xs touch-manipulation cursor-pointer"
-            >
-              <Shield className="w-4 h-4 text-slate-600" />
-              <span>Admin Sign In</span>
-            </Link>
-          </div>
-        </div> */}
       </div>
     </div>
   );

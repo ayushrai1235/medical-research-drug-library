@@ -17,29 +17,34 @@ export interface LogEventParams {
   drugId?: string | null;
   relatedDrugIds?: string[];
   details?: Record<string, any>;
+  sessionId?: string | null;
+  userId?: string | null;
+  displayNameSnapshot?: string;
 }
 
 export async function logActivityEvent(params: LogEventParams): Promise<{ success: boolean; eventId?: string }> {
   try {
-    const researchSession = await getResearchSession();
-    const adminAuth = await getAdminUser();
+    let sessionId: string | null = params.sessionId ?? null;
+    let userId: string | null = params.userId ?? null;
+    let displayNameSnapshot = params.displayNameSnapshot;
 
-    let sessionId: string | null = null;
-    let userId: string | null = null;
-    let displayNameSnapshot = 'Anonymous Researcher';
+    if (!sessionId && !displayNameSnapshot) {
+      const researchSession = await getResearchSession();
+      const adminAuth = await getAdminUser();
 
-    if (adminAuth) {
-      userId = adminAuth.user.id;
-      displayNameSnapshot = adminAuth.profile.displayName || adminAuth.user.email || 'Admin User';
-      sessionId = `admin-${adminAuth.user.id}`;
-    } else if (researchSession) {
-      sessionId = researchSession.id;
-      userId = researchSession.userId || null;
-      displayNameSnapshot = researchSession.displayName;
-    } else {
-      // In case an unauthenticated request reaches here
-      sessionId = 'guest-session';
-      displayNameSnapshot = 'Guest Researcher';
+      if (adminAuth) {
+        userId = adminAuth.user.id;
+        displayNameSnapshot = adminAuth.profile.displayName || adminAuth.user.email || 'Admin User';
+        sessionId = `admin-${adminAuth.user.id}`;
+      } else if (researchSession) {
+        sessionId = researchSession.id;
+        userId = researchSession.userId || null;
+        displayNameSnapshot = researchSession.displayName;
+      } else {
+        // In case an unauthenticated request reaches here
+        sessionId = 'guest-session';
+        displayNameSnapshot = 'Guest Researcher';
+      }
     }
 
     const supabase = getServiceRoleSupabaseClient();

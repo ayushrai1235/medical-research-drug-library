@@ -121,6 +121,7 @@ SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
 ## 4. Supabase Setup & PDF Ingestion
 
 ### Step 1: Apply SQL Migrations & RLS
+
 Apply the schema located at `supabase/migrations/20261030000000_init_schema.sql` via Supabase Dashboard SQL Editor or Supabase CLI.
 
 This creates:
@@ -235,4 +236,3 @@ Tests verify:
 - **Server-Derived Identity**: Researcher and Admin identities are derived strictly from verified HTTP-only session cookies or Supabase Auth JWTs.
 - **Formula Injection Mitigation**: Untrusted user strings exported to Excel that begin with spreadsheet formula operators (`=`, `+`, `-`, `@`) are escaped.
 - **Bounded ZIP & PDF Operations**: File count and memory bounds prevent function timeouts on serverless environments.
-

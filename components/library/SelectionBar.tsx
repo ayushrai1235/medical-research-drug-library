@@ -10,15 +10,18 @@ import {
   Loader2,
   CheckCircle2,
 } from 'lucide-react';
+import { getTranslation } from '@/lib/i18n/translations';
 
 interface SelectionBarProps {
   selectedDrugIds: string[];
   onClearSelection: () => void;
+  lang?: string;
 }
 
 export function SelectionBar({
   selectedDrugIds,
   onClearSelection,
+  lang = 'en',
 }: SelectionBarProps) {
   const router = useRouter();
   const [downloadingZip, setDownloadingZip] = useState<boolean>(false);
@@ -31,7 +34,7 @@ export function SelectionBar({
 
   const handleCompare = () => {
     if (selectedDrugIds.length < 2) {
-      alert('Please select at least two drugs to compare.');
+      alert(getTranslation(lang, 'compareMinAlert'));
       return;
     }
     const query = selectedDrugIds.join(',');
@@ -71,7 +74,7 @@ export function SelectionBar({
       document.body.removeChild(a);
       window.URL.revokeObjectURL(downloadUrl);
 
-      setToastMessage(`Downloaded ${selectedDrugIds.length} PDFs as ZIP!`);
+      setToastMessage(getTranslation(lang, 'downloadedZipToast', { count: selectedDrugIds.length }));
       setTimeout(() => setToastMessage(null), 4000);
     } catch (err: any) {
       alert(`ZIP Download Error: ${err.message}`);
@@ -79,6 +82,12 @@ export function SelectionBar({
       setDownloadingZip(false);
     }
   };
+
+  const countLabel = getTranslation(lang, selectedDrugIds.length === 1 ? 'drugUnit' : 'drugsUnit');
+  const selectedText = getTranslation(lang, 'selectedCount', {
+    count: selectedDrugIds.length,
+    label: countLabel,
+  });
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-full max-w-2xl px-4 animate-in fade-in slide-in-from-bottom-4 duration-150">
@@ -89,7 +98,7 @@ export function SelectionBar({
             {selectedDrugIds.length}
           </span>
           <span className="text-xs sm:text-sm font-semibold text-slate-100">
-            {selectedDrugIds.length === 1 ? '1 Drug Selected' : `${selectedDrugIds.length} Drugs Selected`}
+            {selectedText}
           </span>
         </div>
 
@@ -100,17 +109,17 @@ export function SelectionBar({
             onClick={handleCompare}
             disabled={selectedDrugIds.length < 2 || isNavigating}
             className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 active:scale-[0.97] disabled:opacity-40 text-white text-xs font-semibold rounded-xl shadow-xs transition-all duration-75 touch-manipulation cursor-pointer"
-            title={selectedDrugIds.length < 2 ? 'Select at least 2 drugs to compare' : 'Compare selected documents'}
+            title={selectedDrugIds.length < 2 ? getTranslation(lang, 'compareMinAlert') : getTranslation(lang, 'compare')}
           >
             {isNavigating ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Opening...</span>
+                <span>{getTranslation(lang, 'opening')}</span>
               </>
             ) : (
               <>
                 <ArrowLeftRight className="w-3.5 h-3.5" />
-                <span>Compare {selectedDrugIds.length >= 2 ? `(${selectedDrugIds.length})` : ''}</span>
+                <span>{getTranslation(lang, 'compare')} {selectedDrugIds.length >= 2 ? `(${selectedDrugIds.length})` : ''}</span>
               </>
             )}
           </button>
@@ -124,12 +133,12 @@ export function SelectionBar({
             {downloadingZip ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Archiving...</span>
+                <span>{getTranslation(lang, 'archiving')}</span>
               </>
             ) : (
               <>
                 <FileArchive className="w-3.5 h-3.5 text-slate-400" />
-                <span>ZIP ({selectedDrugIds.length})</span>
+                <span>{getTranslation(lang, 'zipArchive')} ({selectedDrugIds.length})</span>
               </>
             )}
           </button>
@@ -137,8 +146,8 @@ export function SelectionBar({
           <button
             type="button"
             onClick={onClearSelection}
-            aria-label="Clear Selection"
-            title="Clear Selection"
+            aria-label={getTranslation(lang, 'clearSelection')}
+            title={getTranslation(lang, 'clearSelection')}
             className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 active:scale-90 rounded-xl transition-all duration-75 touch-manipulation"
           >
             <X className="w-4 h-4" />

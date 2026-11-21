@@ -3,6 +3,7 @@ import { getResearchSession } from '@/lib/auth/session';
 import { getAdminUser } from '@/lib/auth/admin';
 import { getServiceRoleSupabaseClient } from '@/lib/supabase/service-role';
 import { signedUrlRequestSchema } from '@/lib/validation/schemas';
+import { resolveDrugStoragePath } from '@/lib/pdf/gujarati-mapping';
 
 const BUCKET_NAME = 'research-pdfs';
 
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
       );
     }
 
+    const requestedLang = parsed.data.language || researchSession?.preferredLanguage || 'en';
     const supabase = getServiceRoleSupabaseClient();
 
     // 3. Batch request support (parallel processing for comparison)
@@ -48,21 +50,23 @@ export async function POST(request: Request) {
 
       const urls: Record<
         string,
-        { signedUrl: string; drugName: string; slug: string; updatedAt: string }
+        { signedUrl: string; drugName: string; slug: string; updatedAt: string; language: string }
       > = {};
 
       await Promise.all(
         drugs.map(async (drug: any) => {
-          if (drug.pdf_storage_path && drug.pdf_status === 'uploaded') {
+          const resolved = resolveDrugStoragePath(drug, requestedLang);
+          if (resolved.status === 'available' && resolved.storagePath) {
             const { data: signedData } = await supabase.storage
               .from(BUCKET_NAME)
-              .createSignedUrl(drug.pdf_storage_path, 600);
+              .createSignedUrl(resolved.storagePath, 600);
             if (signedData?.signedUrl) {
               urls[drug.id] = {
                 signedUrl: signedData.signedUrl,
                 drugName: drug.name,
                 slug: drug.slug,
                 updatedAt: drug.updated_at,
+                language: requestedLang,
               };
             }
           }
@@ -74,6 +78,7 @@ export async function POST(request: Request) {
           success: true,
           urls,
           count: Object.keys(urls).length,
+          language: requestedLang,
         },
         {
           headers: {
@@ -96,9 +101,11 @@ export async function POST(request: Request) {
     }
 
     const drugData = drug as any;
-    if (!drugData.pdf_storage_path || drugData.pdf_status !== 'uploaded') {
+    const resolved = resolveDrugStoragePath(drugData, requestedLang);
+
+    if (resolved.status !== 'available' || !resolved.storagePath) {
       return NextResponse.json(
-        { error: `PDF document for ${drugData.name} is currently unavailable (${drugData.pdf_status})` },
+        { error: resolved.errorReason || `PDF document for ${drugData.name} is currently unavailable in ${requestedLang === 'gu' ? 'Gujarati' : 'English'}` },
         { status: 404 }
       );
     }
@@ -106,7 +113,7 @@ export async function POST(request: Request) {
     // Generate short-lived signed URL (10 minutes)
     const { data: signedData, error: signError } = await supabase.storage
       .from(BUCKET_NAME)
-      .createSignedUrl(drugData.pdf_storage_path, 600);
+      .createSignedUrl(resolved.storagePath, 600);
 
     if (signError || !signedData?.signedUrl) {
       return NextResponse.json(
@@ -121,7 +128,8 @@ export async function POST(request: Request) {
         signedUrl: signedData.signedUrl,
         drugName: drugData.name,
         slug: drugData.slug,
-        storagePath: drugData.pdf_storage_path,
+        storagePath: resolved.storagePath,
+        language: requestedLang,
         updatedAt: drugData.updated_at,
         expiresInSeconds: 600,
       },
