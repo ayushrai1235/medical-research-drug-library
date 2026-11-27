@@ -135,7 +135,7 @@ async function runTests() {
     results.push({ test: '4. Signed URL for Acarbose (Gujarati)', passed: false, details: e.message });
   }
 
-  // Test 5: Signed URL for Miglitol in Gujarati (Expected Missing)
+  // Test 5: Signed URL for Miglitol in Gujarati (Now Available)
   try {
     const res = await fetch('http://127.0.0.1:3002/api/files/signed-url', {
       method: 'POST',
@@ -146,14 +146,14 @@ async function runTests() {
       body: JSON.stringify({ drugId: miglitol.id, language: 'gu' }),
     });
     const data = await res.json();
-    const passed = res.status === 404 && data.error && data.error.includes('unavailable');
+    const passed = res.status === 200 && data.success && data.storagePath === 'drugs-gu/alpha-glucosidase-inhibitors/Miglitol.pdf';
     results.push({
-      test: '5. Missing Miglitol in Gujarati (Graceful 404)',
+      test: '5. Signed URL for Miglitol in Gujarati',
       passed,
-      details: `Status ${res.status}, ErrorMsg: "${data.error}"`,
+      details: `Status ${res.status}, StoragePath: ${data.storagePath}, URL Present: ${Boolean(data.signedUrl)}`,
     });
   } catch (e) {
-    results.push({ test: '5. Missing Miglitol in Gujarati', passed: false, details: e.message });
+    results.push({ test: '5. Signed URL for Miglitol in Gujarati', passed: false, details: e.message });
   }
 
   // Test 6: Individual Download for Metformin (Gujarati)
@@ -174,17 +174,19 @@ async function runTests() {
     results.push({ test: '6. Individual Download (Metformin Gujarati PDF)', passed: false, details: e.message });
   }
 
-  // Test 7: Individual Download for Miglitol in Gujarati (Graceful 404)
+  // Test 7: Individual Download for Miglitol in Gujarati
   try {
     const res = await fetch(`http://127.0.0.1:3002/api/download/individual?drugId=${miglitol.id}&lang=gu`, {
       headers: { Cookie: guSessionCookie },
     });
-    const data = await res.json();
-    const passed = res.status === 404 && data.error && data.error.includes('unavailable');
+    const disposition = res.headers.get('content-disposition');
+    const contentType = res.headers.get('content-type');
+    const bytes = (await res.arrayBuffer()).byteLength;
+    const passed = res.status === 200 && contentType === 'application/pdf' && disposition?.includes('Miglitol_GU.pdf') && bytes > 1000000;
     results.push({
-      test: '7. Individual Download for Miglitol in Gujarati (Graceful 404)',
+      test: '7. Individual Download for Miglitol in Gujarati',
       passed,
-      details: `Status ${res.status}, Error: "${data.error}"`,
+      details: `Status ${res.status}, Size: ${(bytes / 1024).toFixed(1)} KB, Filename: ${disposition}`,
     });
   } catch (e) {
     results.push({ test: '7. Individual Download for Miglitol in Gujarati', passed: false, details: e.message });
@@ -231,7 +233,7 @@ async function runTests() {
     const hasCategory = html.includes('બિગુઆનાઇડ્સ');
     const hasDrug = html.includes('મેટફોર્મિન');
     const hasLibraryHeader = html.includes('માન્યતા પ્રાપ્ત દસ્તાવેજ પુસ્તકાલય');
-    const hasDocsTitle = html.includes('ક્લિનિકલ સંશોધન દસ્તાવેજો');
+    const hasDocsTitle = html.includes('તમારી ડાયાબિટીસની દવાઓ જાણો');
 
     const passed = res.status === 200 && hasCategory && hasDrug && hasLibraryHeader && hasDocsTitle;
     results.push({

@@ -4,7 +4,6 @@ import React, { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
-  User,
   ArrowRight,
   Globe,
   Check,
@@ -107,20 +106,6 @@ export function ResearchSignInForm({ activeSession, onLanguageChange }: Research
 
       {/* Primary Card: Research User Sign-In */}
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 text-left">
-        <div className="flex items-center gap-3 mb-5">
-          <div className="w-10 h-10 rounded-xl bg-blue-900 text-white flex items-center justify-center shrink-0 shadow-2xs">
-            <User className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-              {getTranslation(language, 'userSignIn')}
-            </h2>
-            <p className="text-xs text-slate-500">
-              {getTranslation(language, 'enterNameSubtitle')}
-            </p>
-          </div>
-        </div>
-
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 font-medium leading-relaxed">
             {error}
@@ -146,9 +131,6 @@ export function ResearchSignInForm({ activeSession, onLanguageChange }: Research
               maxLength={50}
               className="w-full h-11 sm:h-12 px-3.5 text-sm sm:text-base bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition"
             />
-            <p className="mt-1 text-[11px] text-slate-500">
-              {getTranslation(language, 'nameHelpText')}
-            </p>
           </div>
 
           {/* Language Selector */}

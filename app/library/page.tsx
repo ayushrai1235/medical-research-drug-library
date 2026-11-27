@@ -78,7 +78,7 @@ export default async function LibraryPage() {
               {getTranslation(userLang, 'approvedDocLibrary')}
               {userLang === 'gu' && (
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 normal-case tracking-normal">
-                  ગુજરાતી (૧૮ દસ્તાવેજો ઉપલબ્ધ)
+                  ગુજરાતી (૨૦ દસ્તાવેજો ઉપલબ્ધ)
                 </span>
               )}
             </div>

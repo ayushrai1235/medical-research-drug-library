@@ -56,6 +56,15 @@ export const GUJARATI_DRUG_SPECS = [
     guFileName: 'સક્સાગ્લિપ્ટિન.pdf',
     targetStoragePath: 'drugs-gu/dpp-4-inhibitors/Saxagliptin.pdf',
   },
+  {
+    category: 'DPP-4 Inhibitors',
+    categorySlug: 'dpp-4-inhibitors',
+    drug: 'Teneligliptin',
+    drugSlug: 'teneligliptin',
+    guCategoryDir: 'ડીપીપી-૪-અવરોધકો',
+    guFileName: 'ટેનેલિગ્લિપ્ટિન.pdf',
+    targetStoragePath: 'drugs-gu/dpp-4-inhibitors/Teneligliptin.pdf',
+  },
 
   // 3. TZDs (Thiazolidinediones)
   {
@@ -122,8 +131,8 @@ export const GUJARATI_DRUG_SPECS = [
     drug: 'Miglitol',
     drugSlug: 'miglitol',
     guCategoryDir: 'આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો',
-    guFileName: null, // Intentionally missing
-    targetStoragePath: null,
+    guFileName: 'મિગ્લિટોલ.pdf',
+    targetStoragePath: 'drugs-gu/alpha-glucosidase-inhibitors/Miglitol.pdf',
   },
   {
     category: 'Alpha-glucosidase Inhibitors',
@@ -183,14 +192,15 @@ export const GUJARATI_DRUG_SPECS = [
     guFileName: 'રેપાગ્લિનાઇડ.pdf',
     targetStoragePath: 'drugs-gu/non-sulphonylureas/Repaglinide.pdf',
   },
+  // 8. GLP-1 Receptor Agonists
   {
-    category: 'Non-Sulphonylureas',
-    categorySlug: 'non-sulphonylureas',
+    category: 'GLP-1 Receptor Agonists',
+    categorySlug: 'glp-1-receptor-agonists',
     drug: 'Semaglutide',
     drugSlug: 'semaglutide',
-    guCategoryDir: 'નોન-સલ્ફોનિલ્યુરિયા',
+    guCategoryDir: 'GLP-1 રિસેપ્ટર એગોનિસ્ટ્સ',
     guFileName: 'સેમાગ્લુટાઇડ.pdf',
-    targetStoragePath: 'drugs-gu/non-sulphonylureas/Semaglutide.pdf',
+    targetStoragePath: 'drugs-gu/glp-1-receptor-agonists/Semaglutide.pdf',
   },
 ];
 

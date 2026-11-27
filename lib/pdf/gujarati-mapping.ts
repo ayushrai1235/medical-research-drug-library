@@ -33,6 +33,7 @@ export const GUJARATI_CATEGORY_NAME_MAP: Record<string, string> = {
   'alpha-glucosidase-inhibitors': 'આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો',
   'sglt-2-inhibitors': 'એસજીએલટી-૨-અવરોધકો',
   'non-sulphonylureas': 'નોન-સલ્ફોનિલ્યુરિયા',
+  'glp-1-receptor-agonists': 'GLP-1 રિસેપ્ટર એગોનિસ્ટ્સ',
 };
 
 export const MEDICINE_LANGUAGE_MAPPINGS: MedicineLanguageMapping[] = [
@@ -102,6 +103,19 @@ export const MEDICINE_LANGUAGE_MAPPINGS: MedicineLanguageMapping[] = [
     gujaratiFileName: 'સક્સાગ્લિપ્ટિન.pdf',
     gujaratiLocalPath: 'drugs-gu/ડીપીપી-૪-અવરોધકો/સક્સાગ્લિપ્ટિન.pdf',
     gujaratiStoragePath: 'drugs-gu/dpp-4-inhibitors/Saxagliptin.pdf',
+    isGujaratiAvailable: true,
+  },
+  {
+    drug: 'Teneligliptin',
+    drugSlug: 'teneligliptin',
+    category: 'DPP-4 Inhibitors',
+    categorySlug: 'dpp-4-inhibitors',
+    englishLocalPath: 'drugs/dpp-4-inhibitors/Teneligliptin.pdf',
+    englishStoragePath: 'drugs/dpp-4-inhibitors/Teneligliptin.pdf',
+    gujaratiCategoryName: 'ડીપીપી-૪-અવરોધકો',
+    gujaratiFileName: 'ટેનેલિગ્લિપ્ટિન.pdf',
+    gujaratiLocalPath: 'drugs-gu/ડીપીપી-૪-અવરોધકો/ટેનેલિગ્લિપ્ટિન.pdf',
+    gujaratiStoragePath: 'drugs-gu/dpp-4-inhibitors/Teneligliptin.pdf',
     isGujaratiAvailable: true,
   },
 
@@ -196,10 +210,10 @@ export const MEDICINE_LANGUAGE_MAPPINGS: MedicineLanguageMapping[] = [
     englishLocalPath: 'drugs/alpha-glucosidase-inhibitors/Miglitol.pdf',
     englishStoragePath: 'drugs/alpha-glucosidase-inhibitors/Miglitol.pdf',
     gujaratiCategoryName: 'આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો',
-    gujaratiFileName: null, // Genuinely missing in drugs-gu
-    gujaratiLocalPath: null,
-    gujaratiStoragePath: null,
-    isGujaratiAvailable: false,
+    gujaratiFileName: 'મિગ્લિટોલ.pdf',
+    gujaratiLocalPath: 'drugs-gu/આલ્ફા-ગ્લુકોસિડેઝ-અવરોધકો/મિગ્લિટોલ.pdf',
+    gujaratiStoragePath: 'drugs-gu/alpha-glucosidase-inhibitors/Miglitol.pdf',
+    isGujaratiAvailable: true,
   },
   {
     drug: 'Voglibose',
@@ -283,17 +297,18 @@ export const MEDICINE_LANGUAGE_MAPPINGS: MedicineLanguageMapping[] = [
     gujaratiStoragePath: 'drugs-gu/non-sulphonylureas/Repaglinide.pdf',
     isGujaratiAvailable: true,
   },
+  // 8. GLP-1 Receptor Agonists
   {
     drug: 'Semaglutide',
     drugSlug: 'semaglutide',
-    category: 'Non-Sulphonylureas',
-    categorySlug: 'non-sulphonylureas',
-    englishLocalPath: 'drugs/non-sulphonylureas/Semaglutide.pdf',
-    englishStoragePath: 'drugs/non-sulphonylureas/Semaglutide.pdf',
-    gujaratiCategoryName: 'નોન-સલ્ફોનિલ્યુરિયા',
+    category: 'GLP-1 Receptor Agonists',
+    categorySlug: 'glp-1-receptor-agonists',
+    englishLocalPath: 'drugs/glp-1-receptor-agonists/Semaglutide.pdf',
+    englishStoragePath: 'drugs/glp-1-receptor-agonists/Semaglutide.pdf',
+    gujaratiCategoryName: 'GLP-1 રિસેપ્ટર એગોનિસ્ટ્સ',
     gujaratiFileName: 'સેમાગ્લુટાઇડ.pdf',
-    gujaratiLocalPath: 'drugs-gu/નોન-સલ્ફોનિલ્યુરિયા/સેમાગ્લુટાઇડ.pdf',
-    gujaratiStoragePath: 'drugs-gu/non-sulphonylureas/Semaglutide.pdf',
+    gujaratiLocalPath: 'drugs-gu/GLP-1 રિસેપ્ટર એગોનિસ્ટ્સ/સેમાગ્લુટાઇડ.pdf',
+    gujaratiStoragePath: 'drugs-gu/glp-1-receptor-agonists/Semaglutide.pdf',
     isGujaratiAvailable: true,
   },
 ];

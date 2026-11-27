@@ -16,6 +16,7 @@ export const APPROVED_DRUGS = [
   { category: 'DPP-4 Inhibitors', categorySlug: 'dpp-4-inhibitors', drug: 'Vildagliptin', drugSlug: 'vildagliptin' },
   { category: 'DPP-4 Inhibitors', categorySlug: 'dpp-4-inhibitors', drug: 'Linagliptin', drugSlug: 'linagliptin' },
   { category: 'DPP-4 Inhibitors', categorySlug: 'dpp-4-inhibitors', drug: 'Saxagliptin', drugSlug: 'saxagliptin' },
+  { category: 'DPP-4 Inhibitors', categorySlug: 'dpp-4-inhibitors', drug: 'Teneligliptin', drugSlug: 'teneligliptin' },
 
   // 3. TZDs (Thiazolidinediones)
   { category: 'TZDs (Thiazolidinediones)', categorySlug: 'tzd-thiazolidinediones', drug: 'Pioglitazone', drugSlug: 'pioglitazone' },
@@ -39,7 +40,8 @@ export const APPROVED_DRUGS = [
   // 7. Non-Sulphonylureas
   { category: 'Non-Sulphonylureas', categorySlug: 'non-sulphonylureas', drug: 'Nateglinide', drugSlug: 'nateglinide' },
   { category: 'Non-Sulphonylureas', categorySlug: 'non-sulphonylureas', drug: 'Repaglinide', drugSlug: 'repaglinide' },
-  { category: 'Non-Sulphonylureas', categorySlug: 'non-sulphonylureas', drug: 'Semaglutide', drugSlug: 'semaglutide' },
+  // 8. GLP-1 Receptor Agonists
+  { category: 'GLP-1 Receptor Agonists', categorySlug: 'glp-1-receptor-agonists', drug: 'Semaglutide', drugSlug: 'semaglutide' },
 ];
 
 function getAllPdfFiles(dir) {

@@ -44,7 +44,7 @@ export const signedUrlRequestSchema = z.union([
     drugIds: z
       .array(z.string().uuid({ message: 'Valid drug UUID is required' }))
       .min(1, { message: 'At least one drug ID is required' })
-      .max(19, { message: 'Cannot exceed 19 drugs' }),
+      .max(20, { message: 'Cannot exceed 20 drugs' }),
     language: z.enum(['en', 'gu']).optional().default('en'),
   }),
 ]);

@@ -9,13 +9,13 @@ import {
 } from '../lib/pdf/gujarati-mapping';
 
 describe('Gujarati PDF Mapping & Language System', () => {
-  it('contains exactly 19 approved diabetes medicines', () => {
-    expect(MEDICINE_LANGUAGE_MAPPINGS.length).toBe(19);
+  it('contains exactly 20 approved diabetes medicines', () => {
+    expect(MEDICINE_LANGUAGE_MAPPINGS.length).toBe(20);
   });
 
-  it('preserves the approved 7 categories across both languages', () => {
+  it('preserves the approved 8 categories across both languages', () => {
     const categorySlugs = new Set(MEDICINE_LANGUAGE_MAPPINGS.map((m) => m.categorySlug));
-    expect(categorySlugs.size).toBe(7);
+    expect(categorySlugs.size).toBe(8);
     expect(categorySlugs.has('biguanides')).toBe(true);
     expect(categorySlugs.has('dpp-4-inhibitors')).toBe(true);
     expect(categorySlugs.has('tzd-thiazolidinediones')).toBe(true);
@@ -23,19 +23,26 @@ describe('Gujarati PDF Mapping & Language System', () => {
     expect(categorySlugs.has('alpha-glucosidase-inhibitors')).toBe(true);
     expect(categorySlugs.has('sglt-2-inhibitors')).toBe(true);
     expect(categorySlugs.has('non-sulphonylureas')).toBe(true);
+    expect(categorySlugs.has('glp-1-receptor-agonists')).toBe(true);
   });
 
-  it('maps exactly 18 medicines to available Gujarati PDFs', () => {
+  it('maps all 20 medicines to available Gujarati PDFs', () => {
     const available = MEDICINE_LANGUAGE_MAPPINGS.filter((m) => m.isGujaratiAvailable);
-    expect(available.length).toBe(18);
+    expect(available.length).toBe(20);
   });
 
-  it('identifies Miglitol as legitimately missing in Gujarati', () => {
-    const miglitol = getMedicineMappingBySlug('miglitol');
-    expect(miglitol).toBeDefined();
-    expect(miglitol?.isGujaratiAvailable).toBe(false);
-    expect(miglitol?.gujaratiStoragePath).toBeNull();
-    expect(miglitol?.gujaratiFileName).toBeNull();
+  it('identifies Teneligliptin under DPP-4 Inhibitors and Semaglutide under GLP-1 Receptor Agonists', () => {
+    const teneligliptin = getMedicineMappingBySlug('teneligliptin');
+    expect(teneligliptin).toBeDefined();
+    expect(teneligliptin?.categorySlug).toBe('dpp-4-inhibitors');
+    expect(teneligliptin?.isGujaratiAvailable).toBe(true);
+    expect(teneligliptin?.gujaratiStoragePath).toBe('drugs-gu/dpp-4-inhibitors/Teneligliptin.pdf');
+
+    const semaglutide = getMedicineMappingBySlug('semaglutide');
+    expect(semaglutide).toBeDefined();
+    expect(semaglutide?.categorySlug).toBe('glp-1-receptor-agonists');
+    expect(semaglutide?.englishStoragePath).toBe('drugs/glp-1-receptor-agonists/Semaglutide.pdf');
+    expect(semaglutide?.gujaratiStoragePath).toBe('drugs-gu/glp-1-receptor-agonists/Semaglutide.pdf');
   });
 
   it('resolves English paths for all 19 medicines', () => {
@@ -46,9 +53,8 @@ describe('Gujarati PDF Mapping & Language System', () => {
     }
   });
 
-  it('resolves Gujarati paths for all 18 available medicines', () => {
+  it('resolves Gujarati paths for all 19 available medicines', () => {
     for (const item of MEDICINE_LANGUAGE_MAPPINGS) {
-      if (item.drugSlug === 'miglitol') continue;
       const resolved = resolveDrugStoragePath({ slug: item.drugSlug }, 'gu');
       expect(resolved.status).toBe('available');
       expect(resolved.storagePath).toBe(item.gujaratiStoragePath);
@@ -56,8 +62,8 @@ describe('Gujarati PDF Mapping & Language System', () => {
     }
   });
 
-  it('handles missing Miglitol in Gujarati without throwing', () => {
-    const resolved = resolveDrugStoragePath({ slug: 'miglitol', name: 'Miglitol' }, 'gu');
+  it('handles unknown drug in Gujarati without throwing', () => {
+    const resolved = resolveDrugStoragePath({ slug: 'non-existent-drug', name: 'Unknown' }, 'gu');
     expect(resolved.status).toBe('missing');
     expect(resolved.storagePath).toBeNull();
     expect(resolved.errorReason).toContain('currently unavailable');

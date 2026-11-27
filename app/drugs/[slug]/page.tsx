@@ -182,9 +182,7 @@ export default async function DrugDetailPage({
               {getTranslation(userLang, 'pdfUnavailableTitle')}
             </h2>
             <p className="text-xs text-slate-500 max-w-md mb-6">
-              {userLang === 'gu' && drug.slug === 'miglitol'
-                ? 'મિગ્લિટોલ માટે ગુજરાતી સંશોધન દસ્તાવેજ હાલમાં ઉપલબ્ધ નથી.'
-                : signErrorMsg || `The document for ${localizedDrugName} is currently unavailable.`}
+              {signErrorMsg || `The document for ${localizedDrugName} is currently unavailable.`}
             </p>
             <Link
               href={backHref}

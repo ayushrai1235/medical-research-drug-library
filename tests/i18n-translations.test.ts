@@ -24,7 +24,7 @@ describe('i18n Complete Localization Dictionary', () => {
     }
   });
 
-  it('maps all 7 approved categories into Gujarati', () => {
+  it('maps all 8 approved categories into Gujarati', () => {
     const requiredCategories = [
       'biguanides',
       'dpp-4-inhibitors',
@@ -33,6 +33,7 @@ describe('i18n Complete Localization Dictionary', () => {
       'alpha-glucosidase-inhibitors',
       'sglt-2-inhibitors',
       'non-sulphonylureas',
+      'glp-1-receptor-agonists',
     ];
 
     for (const catSlug of requiredCategories) {
@@ -50,13 +51,14 @@ describe('i18n Complete Localization Dictionary', () => {
     expect(localized).toBe(fallback);
   });
 
-  it('maps all 19 approved drugs into Gujarati', () => {
+  it('maps all 20 approved drugs into Gujarati', () => {
     const approvedDrugSlugs = [
       'metformin',
       'sitagliptin',
       'vildagliptin',
       'linagliptin',
       'saxagliptin',
+      'teneligliptin',
       'pioglitazone',
       'glimepiride',
       'glipizide',

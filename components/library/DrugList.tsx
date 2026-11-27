@@ -71,9 +71,7 @@ const DrugRow = React.memo(function DrugRow({
   lang?: string;
   onToggle: (id: string) => void;
 }) {
-  const isAvailable = lang === 'gu'
-    ? drug.slug !== 'miglitol' && drug.pdf_status === 'uploaded'
-    : drug.pdf_status === 'uploaded';
+  const isAvailable = drug.pdf_status === 'uploaded';
   const detailHref = currentSearchString
     ? `/drugs/${drug.slug}?from=${encodeURIComponent(currentSearchString)}`
     : `/drugs/${drug.slug}`;
@@ -399,7 +397,7 @@ export function DrugList({ categories, lang = 'en' }: DrugListProps) {
             <span>
               {getTranslation(lang, 'showingDrugs', {
                 visible: totalVisibleDrugs,
-                total: 19,
+                total: categories.reduce((acc, c) => acc + c.drugs.length, 0),
               })}
             </span>
             <button

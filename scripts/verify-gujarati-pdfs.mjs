@@ -90,14 +90,14 @@ async function main() {
   console.log('VERIFICATION SUMMARY:');
   console.log(`  Total Approved Drugs: ${MEDICINE_LANGUAGE_MAPPINGS.length}`);
   console.log(`  Verified in Gujarati: ${verifiedCount}`);
-  console.log(`  Expected Missing:     ${missingExpected} (Miglitol)`);
+  console.log(`  Expected Missing:     ${missingExpected}`);
   console.log(`  Errors:               ${errors}`);
   console.log('=========================================');
 
-  if (errors > 0 || verifiedCount !== 18) {
+  if (errors > 0 || verifiedCount !== 20) {
     process.exit(1);
   } else {
-    console.log('All 18 available Gujarati PDFs verified with signed URLs!');
+    console.log('All 20 available Gujarati PDFs verified with signed URLs!');
     process.exit(0);
   }
 }
